@@ -99,18 +99,20 @@ export function useReplays() {
   }
 
   async function execute(mode: ReplayMode, work: (signal: AbortSignal) => Promise<void>) {
-    if (operation.current) return;
+    if (operation.current) return false;
     const controller = new AbortController();
     operation.current = controller;
     setBusy(mode);
     setFailure("");
     try {
       await work(controller.signal);
+      return !controller.signal.aborted;
     } catch (error) {
       if (!controller.signal.aborted) {
         setMessage("");
         setFailure(describe(error));
       }
+      return false;
     } finally {
       if (operation.current === controller) {
         operation.current = null;
