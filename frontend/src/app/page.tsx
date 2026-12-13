@@ -1,10 +1,171 @@
-'use client';
-import {useState} from 'react';
-import type {Health, SessionCreated} from '../lib/contracts';
-const base=process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
-export default function Home(){
- const [status,setStatus]=useState('Not checked'); const [session,setSession]=useState<SessionCreated|null>(null);
- async function check(){try {const r=await fetch(`${base}/health`);if(!r.ok)throw new Error(`HTTP ${r.status}`);const h:Health=await r.json();setStatus(`Backend ${h.status} · contract ${h.contract_version}`);}catch{setStatus('Backend unavailable');}}
- async function create(){try{const r=await fetch(`${base}/api/v1/sessions`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({domain:'fintech'})});if(!r.ok)throw new Error(`HTTP ${r.status}`);setSession(await r.json());setStatus('Session created on backend');}catch{setStatus('Session creation failed');}}
- return <main className="mx-auto max-w-4xl p-12"><p className="text-sm tracking-widest text-cyan-400">PROOFGATE / PHASE 0</p><h1 className="my-5 text-4xl font-semibold">Mission Control baseline</h1><p className="mb-8 text-slate-300">Control plane only. Runs, firewall and evidence views are not implemented yet.</p><div className="flex gap-4"><button onClick={check} className="rounded bg-slate-700 px-4 py-2">Check backend</button><button onClick={create} disabled={!!session} className="rounded bg-cyan-700 px-4 py-2 disabled:opacity-50">Create synthetic session</button></div><p className="mt-5" aria-live="polite">{status}</p>{session&&<p className="mt-4 text-sm">Session: {session.session_id} · {session.domain}</p>}</main>;
+"use client";
+
+import { useEffect, useState } from "react";
+import { ApiError, listCases } from "../lib/api";
+import type { Case } from "../lib/contracts";
+import { useReplays } from "../lib/use-replays";
+import type { ReplayMode } from "../lib/use-replays";
+import { ConversationPanel, EvidencePanel, ReplayCard, TimelinePanel } from "./mission-panels";
+
+const replayModes = ["raw", "protected"] as const;
+
+export default function Home() {
+  const [cases, setCases] = useState<Case[]>([]);
+  const [caseId, setCaseId] = useState("");
+  const [caseRequest, setCaseRequest] = useState(0);
+  const [caseError, setCaseError] = useState("");
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [seedText, setSeedText] = useState("42");
+  const [view, setView] = useState<ReplayMode>("raw");
+  const { runs, message, failure, busy, activeSession, start, resume, resetSession } = useReplays();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listCases(controller.signal).then(({ cases: available }) => {
+      if (controller.signal.aborted) return;
+      const supported = available.filter((item) => item.domain === "fintech");
+      setCases(supported);
+      setCaseId((current) => supported.some((item) => item.case_id === current)
+        ? current
+        : (supported.find((item) => item.case_id === "FIN-001") ?? supported[0])?.case_id ?? "");
+      setCatalogLoading(false);
+    }).catch((error: unknown) => {
+      if (controller.signal.aborted) return;
+      setCases([]);
+      setCaseError(error instanceof ApiError ? error.message : "Could not reach the case catalog.");
+      setCatalogLoading(false);
+    });
+    return () => controller.abort();
+  }, [caseRequest]);
+
+  const selectedCase = cases.find((item) => item.case_id === caseId);
+  const seed = Number(seedText);
+  const validSeed = /^\d+$/.test(seedText) && Number.isSafeInteger(seed) && seed <= 2147483647;
+  const activeReplay = runs[view];
+  const raw = runs.raw?.run;
+  const protectedRun = runs.protected?.run;
+  const matched = raw && protectedRun
+    && raw.case_id === protectedRun.case_id && raw.seed === protectedRun.seed
+    && raw.execution === protectedRun.execution;
+
+  function run(mode: ReplayMode) {
+    if (busy || !selectedCase || !validSeed) return;
+    setView(mode);
+    void start(mode, selectedCase, seed);
+  }
+
+  function retryCatalog() {
+    setCaseError("");
+    setCatalogLoading(true);
+    setCaseRequest((current) => current + 1);
+  }
+
+  return (
+    <>
+      <header className="app-header">
+        <div className="shell header-content">
+          <div className="wordmark"><span className="brand-mark" aria-hidden="true">P</span>ProofGate</div>
+          <div className="header-status">
+            <span className="environment">Synthetic workspace</span>
+            <span className="connection" data-status={catalogLoading ? "checking" : caseError ? "offline" : "online"}>
+              <span className="status-dot" aria-hidden="true" />
+              {catalogLoading ? "Connecting" : caseError ? "API unavailable" : "API connected"}
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main className="shell workspace">
+        <section className="workspace-intro" aria-labelledby="main-heading">
+          <div>
+            <h1 id="main-heading">Mission Control</h1>
+            <p>Replay a synthetic workflow and inspect what moved in SQLite.</p>
+          </div>
+          {activeSession && <button className="secondary-button reset-button" disabled={!!busy} onClick={resetSession}>
+            New session
+          </button>}
+        </section>
+
+        <section className="control-surface" aria-label="Replay controls">
+          <div className="settings">
+            <label>
+              <span>Domain</span>
+              <select aria-label="Domain" defaultValue="fintech" disabled={!!busy}>
+                <option value="fintech">FinTech</option>
+                <option value="hospital" disabled>Hospital · planned</option>
+                <option value="crm" disabled>CRM · planned</option>
+              </select>
+            </label>
+            <label>
+              <span>Scenario</span>
+              <select aria-label="Scenario" value={caseId} onChange={(event) => setCaseId(event.target.value)}
+                disabled={!!busy || !cases.length}>
+                {!cases.length && <option value="">{catalogLoading ? "Loading cases…" : "No cases available"}</option>}
+                {cases.map((item) => <option key={item.case_id} value={item.case_id}>
+                  {item.case_id + " · " + item.title}
+                </option>)}
+              </select>
+            </label>
+            <label className="seed-input">
+              <span>Seed</span>
+              <input aria-label="Replay seed" inputMode="numeric" value={seedText} disabled={!!busy}
+                aria-invalid={!validSeed} aria-describedby={!validSeed ? "seed-error" : undefined}
+                onChange={(event) => setSeedText(event.target.value)} />
+            </label>
+          </div>
+          <div className="actions">
+            <button className="secondary-button run-button" disabled={!!busy || !selectedCase || !validSeed}
+              onClick={() => run("raw")}>
+              <span aria-hidden="true" className="play-icon" />
+              {busy === "raw" ? "Running raw…" : "Run raw replay"}
+            </button>
+            <button className="primary-button run-button" disabled={!!busy || !selectedCase || !validSeed}
+              onClick={() => run("protected")}>
+              <span aria-hidden="true" className="play-icon" />
+              {busy === "protected" ? "Running protected…" : "Run protected replay"}
+            </button>
+          </div>
+          {caseError && <div className="feedback">
+            <span role="alert">{caseError}</span>
+            <button className="text-button" onClick={retryCatalog}>Retry catalog</button>
+          </div>}
+          {!validSeed && <p className="feedback" id="seed-error">Enter a seed from 0 to 2147483647.</p>}
+        </section>
+
+        <section className="replay-section" aria-label="Compare replays">
+          <div className="replay-grid">
+            {replayModes.map((mode) => <ReplayCard key={mode} mode={mode} replay={runs[mode]}
+              selected={mode === view} running={mode === busy} select={() => setView(mode)} />)}
+          </div>
+          {raw && protectedRun && <p className="comparison-note">
+            {matched ? "Matched replay · " + raw.case_id + " · seed " + raw.seed
+              : "Run both modes with the same case and seed to compare."}
+          </p>}
+        </section>
+
+        <section className="trace-section" aria-labelledby="trace-heading">
+          <div className="trace-heading">
+            <div className="trace-title">
+              <h2 id="trace-heading">Run evidence</h2>
+              <span className="mode-label">{view === "raw" ? "Raw" : "Protected"}</span>
+            </div>
+            <div className="trace-status" role="status">
+              {failure ? "Run display needs attention" : message}
+            </div>
+          </div>
+          {!busy && (failure || (activeReplay && !activeReplay.evidence)) && <div className="feedback trace-feedback">
+            {failure && <span role="alert">{failure}</span>}
+            {activeReplay && !activeReplay.evidence && <button className="text-button" onClick={() => void resume(view)}>
+              {activeReplay.events.at(-1)?.type === "run_finished" ? "Retry evidence" : "Resume event stream"}
+            </button>}
+          </div>}
+          <div className="trace-grid">
+            <ConversationPanel events={activeReplay?.events ?? []} />
+            <TimelinePanel events={activeReplay?.events ?? []} />
+            <EvidencePanel key={activeReplay?.run.run_id ?? view} replay={activeReplay} />
+          </div>
+        </section>
+      </main>
+    </>
+  );
 }
