@@ -98,7 +98,7 @@ When an AI support agent calls a financial tool and the HTTP response is lost af
 ### `04` &nbsp;Run End-to-End Live Right Now
 
 #### A. Zero-Login Browser Demo
-Open **[Mission Control on Vercel](https://proofgate-team-saitama-nj-vercel.vercel.app)**, keep `FIN-001` and seed `42`, click **Run raw replay**, then **Run protected replay** to watch live SSE traces, firewall decisions, reconciliation, and SQLite row diffs side by side.
+Open **[Mission Control on Vercel](https://proofgate-team-saitama-nj-vercel.vercel.app)**, keep `FIN-001` and seed `42`, click **Run both replays** to compare the two outcomes side by side, then read the step-by-step story and the SQLite row changes underneath.
 > **Note on Render Free Tier:** If the backend has spun down from idle, the initial `/health` or session request may take ~30–60 seconds to cold-start. Storage uses `/tmp/proofgate-data` (ephemeral across Render restarts).
 
 #### B. Run the Real Regression & Boundary Gate Against Production
