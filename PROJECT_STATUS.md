@@ -1,18 +1,30 @@
-# ProofGate — central status
+# ProofGate status
 
-Checkpoint: 13 Dec 2026, Phase 0. Owner: integration lead. Approved master read in full from Library (not present in Project Sources list; raw-byte copy unavailable); PROJECT_SPEC.md is derivative. No existing accessible ProofGate GitHub repo found. No callable independent coding agent or GitHub repo-creation action found. Local repository created; actual dispatch, remote push and deployment not performed. Six pod prompts and branch refs prepared. Deadline 18:00 IST per approved master; internal submission 17:45, deploy 16:30, freeze 16:45. Verify official organizer requirements before submission.
+Windows baseline verified on 13 Dec 2026. The local repository, six existing worktrees, and all seven GitHub branch refs were confirmed at Phase 0 commit `5e2e93e` before implementation. The earlier worktree initialization blocker is resolved. The audit began at 15:13 IST. Deployment target is 16:30 IST, feature freeze is 16:45 IST, internal submission is 17:45 IST, and the organizer deadline is 18:00 IST.
 
-## Evidence / status
-- DONE: architecture and ten requested docs, AGENTS.md, machine-readable contract (OpenAPI 3.1, JSON Schema for tools and events, generated TS, control and FinTech SQL), six branch/ownership prompts, local run commands and baseline CI workflow.
-- DONE (local only): real FastAPI `GET /health`, `POST /api/v1/sessions`, `GET /api/v1/sessions/{session_id}`, actual SQLite control DB; random bearer stored hashed, scoped lookup, atomic active session cap, TTL check, CORS. Only these endpoints implemented.
-- VERIFIED locally: `python -m pytest -q` — 7 passed (see docs/evidence/phase0-pytest.txt). Real TCP HTTP tests for session behavior; SQL schema tests for raw duplicate capability and unique dedup key, NOT an implemented firewall/concurrent refund test. Contract schema/ref and deterministic generation checks, not full OpenAPI lint. No independent reviewer available.
-- PREPARED, UNVERIFIED: frontend baseline (health/session fetch only); npm dependency installation/build not run; baseline CI workflow not executed on GitHub.
-- NOT IMPLEMENTED: run creation/events/SSE/evidence/cases, sandbox REST tool execution, per-run business DB lifecycle, actual chaos, firewall, verification, regression, benchmark, patch, CI regression gate, live model/BYO, full UI, cloud deployment, submission assets. No performance or benchmark claims.
-- RELEASE BLOCKERS: public repo + host access; implement and test P0; enforce bounded expired-session cleanup, request/event/run limits and internal secret; independent security review; deploy only after gate. Local baseline alone is not publishable MVP.
+## Development environment
 
-## Next checkpoint
-Run six pods against isolated worktrees; integration owner wires routers and coordinates Pod 1/3 transaction boundary, then actual runner + UI. Verify P0 real HTTP + SQLite, raw BLOCKED vs protected VERIFIED including legitimate success, then public deploy and smoke. Do not restart idea research. Keep all P1/P2 gaps explicit.
+- Git 2.45.2.windows.1 with Git Credential Manager configured. `git ls-remote --heads origin` returned `main` and all six `pod/*` refs. Codex CLI 0.177.3 is installed and the Codex session exposes coding subagents.
+- Python 3.13.5, launcher 3.13.5, project-local pip 25.1.1, and SQLite 3.49.1. The installed Microsoft Store Python 3.12 executable returned access denied. Python 3.13 satisfied the declared dependencies without pin changes. WinGet was present as an alias but inaccessible. Available space at audit was approximately 63.7 GB on C: and 30.5 GB on E:.
+- Node.js 22.17.0, npm 10.9.2, and Next.js 16.5.1. The baseline had no lockfile. `npm install --no-fund --no-audit` added 51 packages in Pod 5 and generated a lockfile for that branch to review. The ignored frontend `.env.local` sets only `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`.
+- Shared backend test interpreter is `E:\proofgate-team-saitama\.venv\Scripts\python.exe`. Each worktree uses its own test/runtime SQLite directory. Loopback development uses backend port 8000 and frontend port 3000.
 
-Additional baseline: shared Python port signatures and FIN-001 replay fixture/oracle (not executed). Git bundle was verified and successfully cloned; all six Linux worktrees created from baseline. Windows PowerShell worktree script supplied but not run in this environment.
+## Local verification
 
-Standalone generated TS contract type-check passed (`tsc --strict --noEmit frontend/src/lib/contracts.ts`); full frontend build unverified.
+Run backend commands from the main checkout and frontend commands from the Pod 5 `frontend` directory.
+
+| Command | Observed result |
+|---|---|
+| `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt` | Installed FastAPI 0.128.2, Pydantic 2.13.5, Uvicorn 0.48.0, HTTPX 0.28.1, pytest 9.0.2, and jsonschema 4.26.0. Registry access required network-enabled execution. |
+| `.\.venv\Scripts\python.exe -m pip check` | `No broken requirements found.` Imports succeeded and SQLite `select 42` returned `(42,)`. |
+| `.\.venv\Scripts\python.exe -m pytest -q` | Initial run had 6 passes and a contract generation failure caused by Windows CRLF translation. With UTF-8/LF made explicit in the generator, all 7 tests passed in 14.47 s. Generated contract content is byte-identical to the baseline. |
+| `.\.venv\Scripts\python.exe -m uvicorn proofgate.main:app --app-dir backend --host 127.0.0.1 --port 8000` | Uvicorn started with `PROOFGATE_DATA_DIR=.data/baseline-smoke` and allowed origin `http://localhost:3000`. The real TCP tests exercised health, session validation, bearer scope, expiry, atomic session cap, hash-only SQLite persistence, and CORS. |
+| `npm run typecheck -- --incremental false` and `npm run build` | TypeScript succeeded and Next.js 16.5.1 compiled and prerendered `/`. Next.js added its development type output to the Pod 5 `tsconfig.json`. |
+| `node .\node_modules\next\dist\bin\next start --hostname 127.0.0.1 --port 3000` | In the browser, Mission Control rendered. Checking the backend showed `Backend ok · contract 0.1.0`. Creating a synthetic session showed `Session created on backend` and a FinTech session ID. |
+
+## Remaining gates
+
+- Phase 0 serves health and session create/get. Run control, sandbox tools, firewall, reconciliation, regression, SSE and the evidence UI require the six pod implementations and integration.
+- Integrate in order 1, 3, 2, 4, 5, 6. Release requires real matched FIN-001 HTTP/SQLite evidence, a protected legitimate refund, atomic deduplication, bounded resource cleanup, and security review. No independent review or cloud deployment had been performed at this checkpoint.
+- P1 and P2 remain tracked in [PROJECT_SPEC.md](PROJECT_SPEC.md). No benchmark, live inference, BYO, or protocol compatibility result has been measured.
+- The [official participant guidelines](https://rackitup.karmaenterprises.tech/RackItUp-2026-Participant-Guidelines.pdf) confirm submission on Unstop, a public repository, a working deployment through Demo Day on 20 Dec, a video up to three minutes, and a presentation of up to ten slides using the official template.
