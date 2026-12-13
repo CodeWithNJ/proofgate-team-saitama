@@ -1,4 +1,4 @@
-import type { CaseList, ErrorEnvelope, Evidence, Run, RunCreate, SessionCreated } from "./contracts";
+import type { AdaptionAnalysis, CaseList, ErrorEnvelope, Evidence, Run, RunCreate, SessionCreated } from "./contracts";
 
 const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -61,4 +61,12 @@ export function openEvents(session: SessionCreated, runId: string, after: number
 
 export async function getEvidence(session: SessionCreated, runId: string, signal: AbortSignal): Promise<Evidence> {
   return (await request(runPath(session, runId) + "/evidence", signal, { session })).json();
+}
+
+export async function requestAdaptionAnalysis(
+  session: SessionCreated,
+  runId: string,
+  signal: AbortSignal,
+): Promise<AdaptionAnalysis> {
+  return (await request(runPath(session, runId) + "/analysis/adaption", signal, { session, body: {} })).json();
 }

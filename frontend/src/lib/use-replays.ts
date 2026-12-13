@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError, createRun, createSession, getEvidence, openEvents } from "./api";
-import type { Case, Event, Evidence, Run, SessionCreated } from "./contracts";
+import { ApiError, createRun, createSession, getEvidence, openEvents, requestAdaptionAnalysis } from "./api";
+import type { AdaptionAnalysis, Case, Event, Evidence, Run, SessionCreated } from "./contracts";
 import { readEventStream, StreamProtocolError } from "./event-stream";
 
 export type ReplayMode = "raw" | "protected";
@@ -42,13 +42,20 @@ function retryable(error: unknown) {
 export function useReplays() {
   const session = useRef<SessionCreated | null>(null);
   const operation = useRef<AbortController | null>(null);
+  const analysisOperation = useRef<AbortController | null>(null);
   const [runs, setRuns] = useState<Replays>({});
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState<ReplayMode | null>(null);
+  const [analysisBusy, setAnalysisBusy] = useState(false);
+  const [analysisFailure, setAnalysisFailure] = useState("");
+  const [adaptionReports, setAdaptionReports] = useState<Partial<Record<ReplayMode, AdaptionAnalysis>>>({});
   const [activeSession, setActiveSession] = useState(false);
 
-  useEffect(() => () => operation.current?.abort(), []);
+  useEffect(() => () => {
+    operation.current?.abort();
+    analysisOperation.current?.abort();
+  }, []);
 
   function publish(mode: ReplayMode, replay: Replay, signal: AbortSignal) {
     if (!signal.aborted) setRuns((current) => ({ ...current, [mode]: replay }));
@@ -120,6 +127,8 @@ export function useReplays() {
   }
 
   function start(mode: ReplayMode, scenario: Case, seed: number) {
+    setAdaptionReports((current) => ({ ...current, [mode]: undefined }));
+    setAnalysisFailure("");
     return execute(mode, async (signal) => {
       let credentials = session.current;
       if (!credentials || new Date(credentials.expires_at).getTime() <= Date.now()) {
@@ -155,12 +164,44 @@ export function useReplays() {
 
   function resetSession() {
     if (operation.current) return;
+    analysisOperation.current?.abort();
+    analysisOperation.current = null;
     session.current = null;
     setActiveSession(false);
     setRuns({});
     setMessage("");
     setFailure("");
+    setAnalysisBusy(false);
+    setAnalysisFailure("");
+    setAdaptionReports({});
   }
 
-  return { runs, message, failure, busy, activeSession, start, resume, resetSession };
+  function analyze(mode: ReplayMode) {
+    if (analysisOperation.current) return;
+    const credentials = session.current;
+    const replay = runs[mode];
+    if (!credentials || !replay?.evidence) {
+      setAnalysisFailure("Run a replay and load its evidence before requesting an Adaption summary.");
+      return;
+    }
+    const controller = new AbortController();
+    analysisOperation.current = controller;
+    setAnalysisBusy(true);
+    setAnalysisFailure("");
+    void requestAdaptionAnalysis(credentials, replay.run.run_id, controller.signal).then((report) => {
+      if (!controller.signal.aborted && session.current === credentials && report.run_id === replay.run.run_id) {
+        setAdaptionReports((current) => ({ ...current, [mode]: report }));
+      }
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setAnalysisFailure(describe(error));
+    }).finally(() => {
+      if (analysisOperation.current === controller) {
+        analysisOperation.current = null;
+        setAnalysisBusy(false);
+      }
+    });
+  }
+
+  return { runs, message, failure, busy, activeSession, start, resume, resetSession,
+    analyze, analysisBusy, analysisFailure, adaptionReports };
 }

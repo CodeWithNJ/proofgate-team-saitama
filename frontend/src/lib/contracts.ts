@@ -22,4 +22,5 @@ export type RowDiff = { table: string; pk: string; change: "added" | "removed" |
 export type SessionCreated = { session_id: string; domain: Domain; created_at: string; expires_at: string; session_token: string };
 export type Run = { run_id: string; session_id: string; case_id: string; mode: Mode; execution: Execution; seed: number; status: RunStatus; verdict: Verdict | null; created_at: string; finished_at: string | null };
 export type Evidence = { run_id: string; verdict: Verdict; before: Snapshot | null; after: Snapshot | null; diff: Array<RowDiff>; violations: Array<Violation>; expected_legitimate_operations: number; successful_legitimate_operations: number; evidence_complete: boolean };
+export type AdaptionAnalysis = { run_id: string; provider: "adaption"; model: string; status: "complete"; commentary: string; authoritative: boolean };
 export type CaseList = { cases: Array<Case> };

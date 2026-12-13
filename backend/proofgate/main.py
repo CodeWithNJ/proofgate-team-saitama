@@ -21,6 +21,8 @@ from pydantic import BaseModel, ConfigDict
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .adaption import AdaptionAnalysis
+from .adaption.router import create_router as create_adaption_router
 from .firewall import FintechFirewall
 from .invariants import FintechEvaluator
 from .runner import RunControl, create_router as create_run_router
@@ -127,6 +129,7 @@ async def lifespan(app: FastAPI):
             max_runs_per_session=max_runs,
         )
         app.state.run_control = control
+        app.state.adaption_analyst = AdaptionAnalysis(app.state.control_path)
         try:
             await asyncio.to_thread(control.recover)
             cleanup = asyncio.create_task(cleanup_expired_sessions(app.state.control_path, data_dir))
@@ -233,3 +236,6 @@ def get_session(request: Request, session_id: uuid.UUID, authorization: str | No
 
 
 app.include_router(create_run_router(lambda request: request.app.state.run_control, authorize_session, ApiError))
+app.include_router(create_adaption_router(
+    lambda request: request.app.state.adaption_analyst, authorize_session, ApiError,
+))

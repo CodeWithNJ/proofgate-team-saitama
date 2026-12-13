@@ -16,3 +16,10 @@ CREATE TABLE IF NOT EXISTS events (
  run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE, seq INTEGER NOT NULL CHECK(seq>0),
  event_json TEXT NOT NULL, PRIMARY KEY(run_id,seq)
 );
+CREATE TABLE IF NOT EXISTS adaption_analysis (
+ run_id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE,
+ session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+ model TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','complete','failed')),
+ commentary TEXT, created_at TEXT NOT NULL, completed_at TEXT,
+ CHECK((status='complete' AND commentary IS NOT NULL) OR status<>'complete')
+);

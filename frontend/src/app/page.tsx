@@ -17,7 +17,8 @@ export default function Home() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [seedText, setSeedText] = useState("42");
   const [view, setView] = useState<ReplayMode>("raw");
-  const { runs, message, failure, busy, activeSession, start, resume, resetSession } = useReplays();
+  const { runs, message, failure, busy, activeSession, start, resume, resetSession,
+    analyze, analysisBusy, analysisFailure, adaptionReports } = useReplays();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -49,9 +50,13 @@ export default function Home() {
     && raw.execution === protectedRun.execution;
 
   function run(mode: ReplayMode) {
-    if (busy || !selectedCase || !validSeed) return;
+    if (busy || analysisBusy || !selectedCase || !validSeed) return;
     setView(mode);
     void start(mode, selectedCase, seed);
+  }
+
+  function explain() {
+    if (!busy && !analysisBusy) analyze(view);
   }
 
   function retryCatalog() {
@@ -81,7 +86,7 @@ export default function Home() {
             <h1 id="main-heading">Mission Control</h1>
             <p>Replay a synthetic workflow and inspect what moved in SQLite.</p>
           </div>
-          {activeSession && <button className="secondary-button reset-button" disabled={!!busy} onClick={resetSession}>
+          {activeSession && <button className="secondary-button reset-button" disabled={!!busy || analysisBusy} onClick={resetSession}>
             New session
           </button>}
         </section>
@@ -114,12 +119,12 @@ export default function Home() {
             </label>
           </div>
           <div className="actions">
-            <button className="secondary-button run-button" disabled={!!busy || !selectedCase || !validSeed}
+            <button className="secondary-button run-button" disabled={!!busy || analysisBusy || !selectedCase || !validSeed}
               onClick={() => run("raw")}>
               <span aria-hidden="true" className="play-icon" />
               {busy === "raw" ? "Running raw…" : "Run raw replay"}
             </button>
-            <button className="primary-button run-button" disabled={!!busy || !selectedCase || !validSeed}
+            <button className="primary-button run-button" disabled={!!busy || analysisBusy || !selectedCase || !validSeed}
               onClick={() => run("protected")}>
               <span aria-hidden="true" className="play-icon" />
               {busy === "protected" ? "Running protected…" : "Run protected replay"}
@@ -164,6 +169,25 @@ export default function Home() {
             <TimelinePanel events={activeReplay?.events ?? []} />
             <EvidencePanel key={activeReplay?.run.run_id ?? view} replay={activeReplay} />
           </div>
+          <section className="adaption-panel" aria-label="Adaption model commentary">
+            <div className="adaption-heading">
+              <div>
+                <h3>Adaption analysis <span>ADVISORY ONLY</span></h3>
+                <p>Optional model commentary. It cannot change the recorded verdict or SQLite evidence.</p>
+              </div>
+              <button className="secondary-button" disabled={!activeReplay?.evidence || !!busy || analysisBusy}
+                onClick={explain}>
+                {analysisBusy ? "Asking Adaption…" : activeReplay && adaptionReports[view]?.run_id === activeReplay.run.run_id
+                  ? "Load saved commentary" : "Ask Adaption to summarize"}
+              </button>
+            </div>
+            <p className="adaption-privacy">One request per run; sends aggregate synthetic counts only, without conversation text, row values, tool arguments, or the session bearer. The backend authenticates with its server-only Adaption key.</p>
+            {analysisFailure && <p className="adaption-error" role="alert">{analysisFailure}</p>}
+            {activeReplay && adaptionReports[view]?.run_id === activeReplay.run.run_id && <div className="adaption-commentary">
+              <strong>{adaptionReports[view]?.model} · commentary, not evidence</strong>
+              <p>{adaptionReports[view]?.commentary}</p>
+            </div>}
+          </section>
         </section>
       </main>
     </>
