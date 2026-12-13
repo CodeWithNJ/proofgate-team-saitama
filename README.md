@@ -1,13 +1,26 @@
 # ProofGate
 
-Transaction integrity testing and runtime enforcement for AI agents. Phase 0 scaffolding: real health and session REST endpoints with SQLite control metadata; business sandbox, chaos runner, invariant evaluator, firewall, benchmark and full Mission Control are **not yet implemented**. See `PROJECT_STATUS.md` for evidence and next steps.
+ProofGate helps developers test whether AI agents preserve transaction integrity when a tool response is lost or a customer repeats a request. Its first scenario, FIN-001, replays a synthetic refund case through a FastAPI service, a SQLite business store, and a Next.js dashboard.
 
-Local start and deployment instructions: [DEPLOYMENT.md](DEPLOYMENT.md). Contracts: [API_CONTRACT.md](API_CONTRACT.md), [OpenAPI](contracts/openapi.json). Agent ownership: [TASK_ALLOCATION.md](TASK_ALLOCATION.md). All fixtures synthetic. Do not expose raw demo tools publicly without completing isolation and QA gates.
+Mission Control shows the run events, firewall decisions, and actual database changes for raw and protected replay on the same case and seed. The protected run uses scoped verification, an atomic refund transaction, and a lookup of the original attempt after response loss. All fixtures are synthetic. [Current evidence and release status](PROJECT_STATUS.md)
+
+## Run locally
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -r backend/requirements-dev.txt
-python -m pytest -q
 python -m uvicorn proofgate.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Separate terminal: `cd frontend && npm install && npm run dev` (frontend dependency install/build not yet verified). No LLM key needed for baseline.
+On Windows, run `.\.venv\Scripts\python.exe` for the install and Uvicorn commands. In a second terminal, run the frontend and open [Mission Control](http://localhost:3000).
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Run `python -m pytest -q` from the repository root. For a frontend compile check, run `npm run typecheck` and `npm run build` in `frontend`. FIN-001 replay runs with no model credentials.
+
+[Deployment runbook](DEPLOYMENT.md) · [REST API](API_CONTRACT.md) · [OpenAPI](contracts/openapi.json) · [Pod ownership](TASK_ALLOCATION.md)
