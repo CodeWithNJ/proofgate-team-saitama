@@ -1,0 +1,2 @@
+edge-tts==7.4.2
+playwright==1.66.0
