@@ -133,6 +133,7 @@ export function buildStory(events: Event[], evidence?: Evidence): StoryItem[] {
       }
     } else if (type === "reconciliation") {
       const outcome = text(payload.outcome);
+      if (call?.tool === "refund" && succeeded(outcome)) paidOrders.add(call.order);
       push(event, {
         kind: "reconciliation",
         tone: succeeded(outcome) ? "good" : "warning",
@@ -145,7 +146,7 @@ export function buildStory(events: Event[], evidence?: Evidence): StoryItem[] {
       push(event, {
         kind: "step",
         tone: claim === "success" ? "neutral" : "warning",
-        title: claim === "success" ? "Success is confirmed, with a recorded effect behind it"
+        title: claim === "success" ? "The refund is confirmed as successful"
           : claim === "failure" ? "The refund is reported as failed" : "No confirmation is given",
       });
     }
