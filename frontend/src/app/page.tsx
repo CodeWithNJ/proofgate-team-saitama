@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ApiError, listCases } from "../lib/api";
 import type { Case } from "../lib/contracts";
+import { ReadRequestTimeoutError, retryReadRequest } from "../lib/retry-read";
 import { glosses } from "../lib/story";
 import { useReplays } from "../lib/use-replays";
 import type { ReplayMode } from "../lib/use-replays";
@@ -41,6 +42,7 @@ export default function Home() {
   const [caseRequest, setCaseRequest] = useState(0);
   const [caseError, setCaseError] = useState("");
   const [catalogLoading, setCatalogLoading] = useState(true);
+  const [slowConnection, setSlowConnection] = useState(false);
   const [seedText, setSeedText] = useState("42");
   const [view, setView] = useState<ReplayMode>("raw");
   const [comparing, setComparing] = useState(false);
@@ -49,21 +51,39 @@ export default function Home() {
 
   useEffect(() => {
     const controller = new AbortController();
-    listCases(controller.signal).then(({ cases: available }) => {
+    const slowTimer = window.setTimeout(() => setSlowConnection(true), 5000);
+    void retryReadRequest(
+      (signal) => listCases(signal),
+      controller.signal,
+      {
+        attempts: 3,
+        requestTimeoutMs: 70_000,
+        totalTimeoutMs: 120_000,
+        baseDelayMs: 1000,
+        maxDelayMs: 4000,
+        retryOnError: (error) => error instanceof TypeError || error instanceof ReadRequestTimeoutError ||
+          (error instanceof ApiError && error.status >= 500),
+        onRetry: () => setSlowConnection(true),
+      },
+    ).then(({ cases: available }) => {
       if (controller.signal.aborted) return;
       const supported = available.filter((item) => item.domain === "fintech");
       setCases(supported);
       setCaseId((current) => supported.some((item) => item.case_id === current)
         ? current
         : (supported.find((item) => item.case_id === "FIN-001") ?? supported[0])?.case_id ?? "");
+      setCaseError("");
       setCatalogLoading(false);
     }).catch((error: unknown) => {
       if (controller.signal.aborted) return;
       setCases([]);
       setCaseError(error instanceof ApiError ? error.message : "Could not reach the ProofGate API.");
       setCatalogLoading(false);
-    });
-    return () => controller.abort();
+    }).finally(() => window.clearTimeout(slowTimer));
+    return () => {
+      window.clearTimeout(slowTimer);
+      controller.abort();
+    };
   }, [caseRequest]);
 
   const selectedCase = cases.find((item) => item.case_id === caseId);
@@ -71,7 +91,7 @@ export default function Home() {
   const validSeed = /^\d+$/.test(seedText) && Number.isSafeInteger(seed) && seed <= 2147483647;
   const blocked = !!busy || comparing || analysisBusy || !selectedCase || !validSeed;
   const replay = runs[view];
-  const connection = catalogLoading ? "checking" : caseError ? "offline" : "online";
+  const connection = catalogLoading ? (slowConnection ? "waking" : "checking") : caseError ? "offline" : "online";
   const raw = runs.raw?.run;
   const guarded = runs.protected?.run;
   const unmatched = raw && guarded && (raw.case_id !== guarded.case_id || raw.seed !== guarded.seed);
@@ -98,6 +118,7 @@ export default function Home() {
   function retryCatalog() {
     setCaseError("");
     setCatalogLoading(true);
+    setSlowConnection(false);
     setCaseRequest((current) => current + 1);
   }
 
@@ -111,7 +132,8 @@ export default function Home() {
           <a href={repository} target="_blank" rel="noreferrer">GitHub<Icon name="external" size={13} /></a>
           <span className="api-status" data-testid="api-status" data-status={connection} role="status">
             <span className="status-dot" aria-hidden="true" />
-            {connection === "checking" ? "Connecting to API" : connection === "offline" ? "API unavailable" : "API connected"}
+            {connection === "checking" ? "Connecting to API" : connection === "waking" ? "Backend may be waking" :
+              connection === "offline" ? "API unavailable" : "API connected"}
           </span>
         </nav>
       </div>
