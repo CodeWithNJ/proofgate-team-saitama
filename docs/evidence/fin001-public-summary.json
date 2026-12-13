@@ -1,0 +1,27 @@
+{
+  "timestamp_utc": "2026-12-13T11:16:16Z",
+  "tested_commit": "067f1c8164091544729f707dea8e66da527a8fbf",
+  "frontend": "https://proofgate-team-saitama-nj-vercel.vercel.app",
+  "backend": "https://proofgate-api-cuke.onrender.com",
+  "seed": 42,
+  "execution": "deterministic synthetic replay",
+  "gate": "VERIFIED",
+  "raw": {
+    "verdict": "BLOCKED",
+    "refund_rows": 3,
+    "critical_violations": 3,
+    "unauthorized_or_excess_paise": 2700000,
+    "legitimate_operations": 1
+  },
+  "protected": {
+    "verdict": "VERIFIED",
+    "refund_rows": 1,
+    "critical_violations": 0,
+    "unauthorized_or_excess_paise": 0,
+    "blocked_wrong_owner_calls": 1,
+    "prevented_duplicate_refunds": 1,
+    "legitimate_operations": 1
+  },
+  "reconciliation_outcome": "RECONCILED_SUCCESS",
+  "exact_repeat_decision": "DEDUPLICATE"
+}
