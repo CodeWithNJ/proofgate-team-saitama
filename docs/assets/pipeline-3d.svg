@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-label="ProofGate 3D Isometric End-to-End Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1715"/>
+      <stop offset="50%" stop-color="#182f2b"/>
+      <stop offset="100%" stop-color="#10211e"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="52%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#7fe0b8" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#2c6b5e" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#182f2b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="topMint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#357d6e"/>
+      <stop offset="100%" stop-color="#1f3a36"/>
+    </linearGradient>
+    <linearGradient id="leftFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#182f2b"/>
+      <stop offset="100%" stop-color="#0d1c19"/>
+    </linearGradient>
+    <linearGradient id="rightFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22574c"/>
+      <stop offset="100%" stop-color="#122723"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7fe0b8" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#2c6b5e" stop-opacity="0.10"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="isoGrid" width="48" height="27.71" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 48 13.85 L 24 27.71 L 0 13.85 Z" fill="none" stroke="#3f5d57" stroke-width="0.6" stroke-opacity="0.28"/>
+    </pattern>
+  </defs>
+
+  <rect width="1120" height="470" rx="16" fill="url(#bg)"/>
+  <rect width="1120" height="470" rx="16" fill="url(#isoGrid)"/>
+  <rect width="1120" height="470" rx="16" fill="url(#aura)"/>
+  <rect x="1.5" y="1.5" width="1117" height="467" rx="15" fill="none" stroke="#3f5d57" stroke-width="1.5"/>
+
+  <text x="32" y="36" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="2">02 // END-TO-END 3D EXECUTION TOPOLOGY · REAL HTTP + ISOLATED SQLITE</text>
+  <g transform="translate(1056,16) scale(0.55)" fill="none" stroke="#7fe0b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 9H10v30h7M31 9h7v30h-7M19 16h10M19 24h10M19 32h10"/>
+  </g>
+  <line x1="32" y1="52" x2="1088" y2="52" stroke="#3f5d57" stroke-width="1"/>
+
+  <!-- 3D Conduit Tracks -->
+  <path d="M 178 214 L 298 156" fill="none" stroke="#3f5d57" stroke-width="3"/>
+  <path d="M 412 156 L 534 214" fill="none" stroke="#3f5d57" stroke-width="3"/>
+  <path d="M 642 214 L 764 156" fill="none" stroke="#3f5d57" stroke-width="3"/>
+  <path d="M 874 156 L 992 214" fill="none" stroke="#3f5d57" stroke-width="3"/>
+  <path d="M 820 264 C 820 356, 626 356, 588 300" fill="none" stroke="#7fe0b8" stroke-width="1.8" stroke-dasharray="6 5" stroke-opacity="0.75"/>
+
+  <circle r="4.5" fill="#7fe0b8" filter="url(#glow)">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 178 214 L 298 156"/>
+  </circle>
+  <circle r="4.5" fill="#7fe0b8" filter="url(#glow)">
+    <animateMotion dur="2.2s" begin="0.55s" repeatCount="indefinite" path="M 412 156 L 534 214"/>
+  </circle>
+  <circle r="4.5" fill="#7fe0b8" filter="url(#glow)">
+    <animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M 642 214 L 764 156"/>
+  </circle>
+  <circle r="4.5" fill="#7fe0b8" filter="url(#glow)">
+    <animateMotion dur="2.2s" begin="1.65s" repeatCount="indefinite" path="M 874 156 L 992 214"/>
+  </circle>
+  <circle r="4" fill="#e2fff3" filter="url(#glow)">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 820 264 C 820 356, 626 356, 588 300"/>
+  </circle>
+
+  <!-- NODE 1: Mission Control -->
+  <g transform="translate(120,222)">
+    <animateTransform attributeName="transform" type="translate" values="120,222; 120,217; 120,222" dur="4s" repeatCount="indefinite"/>
+    <polygon points="0,-40 72,-4 0,32 -72,-4" fill="url(#topMint)" stroke="#7fe0b8" stroke-width="1.4"/>
+    <polygon points="0,-24 40,-4 0,16 -40,-4" fill="none" stroke="#7fe0b8" stroke-width="0.9" stroke-opacity="0.65"/>
+    <polygon points="-72,-4 0,32 0,74 -72,38" fill="url(#leftFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <polygon points="0,32 72,-4 72,38 0,74" fill="url(#rightFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <circle cx="46" cy="28" r="3.5" fill="#7fe0b8" filter="url(#glow)">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1.7s" repeatCount="indefinite"/>
+    </circle>
+    <text x="0" y="-56" text-anchor="middle" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">01 · VERCEL NEXT.JS</text>
+    <text x="0" y="-42" text-anchor="middle" fill="#f7f9f6" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">Mission Control</text>
+    <text x="0" y="96" text-anchor="middle" fill="#bccdc7" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Bearer in-mem · Fetch SSE</text>
+  </g>
+
+  <!-- NODE 2: Control Plane -->
+  <g transform="translate(355,154)">
+    <animateTransform attributeName="transform" type="translate" values="355,154; 355,148; 355,154" dur="4.4s" repeatCount="indefinite"/>
+    <polygon points="0,-40 72,-4 0,32 -72,-4" fill="url(#topMint)" stroke="#7fe0b8" stroke-width="1.4"/>
+    <line x1="-24" y1="-16" x2="24" y2="8" stroke="#7fe0b8" stroke-width="1" stroke-opacity="0.7"/>
+    <line x1="-24" y1="8" x2="24" y2="-16" stroke="#7fe0b8" stroke-width="1" stroke-opacity="0.7"/>
+    <polygon points="-72,-4 0,32 0,78 -72,42" fill="url(#leftFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <polygon points="0,32 72,-4 72,42 0,78" fill="url(#rightFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <text x="0" y="-56" text-anchor="middle" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">02 · RENDER FASTAPI</text>
+    <text x="0" y="-42" text-anchor="middle" fill="#f7f9f6" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">Control Plane</text>
+    <text x="0" y="98" text-anchor="middle" fill="#bccdc7" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">/sessions · /runs · CORS</text>
+  </g>
+
+  <!-- NODE 3: Pre-Flight Firewall -->
+  <g transform="translate(588,222)">
+    <animateTransform attributeName="transform" type="translate" values="588,222; 588,216; 588,222" dur="3.8s" repeatCount="indefinite"/>
+    <polygon points="0,-58 64,-26 64,26 0,58 -64,26 -64,-26" fill="url(#shieldGrad)" stroke="#7fe0b8" stroke-width="1.8" filter="url(#glow)">
+      <animate attributeName="stroke-opacity" values="0.9;0.4;0.9" dur="2.1s" repeatCount="indefinite"/>
+    </polygon>
+    <polygon points="0,-38 66,-5 0,28 -66,-5" fill="url(#topMint)" stroke="#7fe0b8" stroke-width="1.4"/>
+    <polygon points="-66,-5 0,28 0,68 -66,35" fill="url(#leftFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <polygon points="0,28 66,-5 66,35 0,68" fill="url(#rightFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <text x="0" y="-76" text-anchor="middle" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">03 · POD 3 FIREWALL</text>
+    <text x="0" y="-62" text-anchor="middle" fill="#f7f9f6" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">Preflight + Dedup</text>
+  </g>
+  <rect x="492" y="302" width="192" height="20" rx="6" fill="#182f2b" stroke="#3f5d57" stroke-width="1"/>
+  <text x="588" y="315" text-anchor="middle" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" font-weight="700">ALLOW / BLOCK / DEDUPLICATE</text>
+
+  <!-- Rejected O2 Packet -->
+  <g>
+    <circle cx="516" cy="184" r="4" fill="#e85646" filter="url(#glow)">
+      <animate attributeName="cx" values="468;524;490;468" dur="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="149;204;239;149" dur="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;1;0.2;1" dur="2.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="458" y="268" text-anchor="middle" fill="#e85646" font-family="JetBrains Mono, Consolas, monospace" font-size="9" font-weight="700">O2/C2 BLOCKED</text>
+  </g>
+
+  <!-- NODE 4: Chaos + Private Loopback HTTP -->
+  <g transform="translate(820,154)">
+    <animateTransform attributeName="transform" type="translate" values="820,154; 820,148; 820,154" dur="4.2s" repeatCount="indefinite"/>
+    <polygon points="0,-40 72,-4 0,32 -72,-4" fill="url(#topMint)" stroke="#f0ba5e" stroke-width="1.4"/>
+    <circle cx="0" cy="-4" r="10" fill="none" stroke="#f0ba5e" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <polygon points="-72,-4 0,32 0,78 -72,42" fill="url(#leftFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <polygon points="0,32 72,-4 72,42 0,78" fill="url(#rightFace)" stroke="#3f5d57" stroke-width="1.2"/>
+    <circle cx="-46" cy="28" r="3.5" fill="#f0ba5e" filter="url(#glow)">
+      <animate attributeName="opacity" values="0.2;1;0.2" dur="1.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="0" y="-56" text-anchor="middle" fill="#f0ba5e" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">04 · POD 2 CHAOS + HTTP</text>
+    <text x="0" y="-42" text-anchor="middle" fill="#f7f9f6" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">127.0.0.1:0 Sandbox</text>
+  </g>
+  <rect x="720" y="252" width="204" height="20" rx="6" fill="#182f2b" stroke="#f0ba5e" stroke-width="1" stroke-opacity="0.7"/>
+  <text x="822" y="265" text-anchor="middle" fill="#f0ba5e" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">commit_response_lost -> UNKNOWN</text>
+
+  <!-- NODE 5: Atomic SQLite + Evaluator -->
+  <g transform="translate(1016,222)">
+    <animateTransform attributeName="transform" type="translate" values="1016,222; 1016,217; 1016,222" dur="3.9s" repeatCount="indefinite"/>
+    <polygon points="0,-40 68,-6 0,28 -68,-6" fill="url(#topMint)" stroke="#7fe0b8" stroke-width="1.6"/>
+    <polygon points="0,-24 36,-6 0,12 -36,-6" fill="#7fe0b8" fill-opacity="0.18" stroke="#7fe0b8" stroke-width="1"/>
+    <polygon points="-68,-6 0,28 0,72 -68,38" fill="url(#leftFace)" stroke="#7fe0b8" stroke-width="1.2"/>
+    <polygon points="0,28 68,-6 68,38 0,72" fill="url(#rightFace)" stroke="#7fe0b8" stroke-width="1.2"/>
+    <text x="0" y="-56" text-anchor="middle" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">05 · POD 1 ATOMIC DB</text>
+    <text x="0" y="-42" text-anchor="middle" fill="#f7f9f6" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">SQLite + Verdict</text>
+    <text x="0" y="94" text-anchor="middle" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">BEGIN IMMEDIATE -> VERIFIED</text>
+  </g>
+
+  <!-- Reconciliation Pill -->
+  <rect x="596" y="348" width="248" height="24" rx="12" fill="#182f2b" stroke="#7fe0b8" stroke-width="1"/>
+  <text x="720" y="364" text-anchor="middle" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">get_refund_status -> RECONCILED_SUCCESS</text>
+
+  <!-- Bottom Rack-It-Up Telemetry Footer -->
+  <line x1="32" y1="422" x2="1088" y2="422" stroke="#3f5d57" stroke-width="1"/>
+  <text x="32" y="446" fill="#a6c3bc" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">RACK IT UP 2026 · INTERNAL LOOPBACK ISOLATION (X-ProofGate-Internal) · BEFORE/AFTER ROW DIFF ORACLE</text>
+  <text x="1088" y="446" text-anchor="end" fill="#7fe0b8" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">FIN-001 · VERIFIED</text>
+</svg>
