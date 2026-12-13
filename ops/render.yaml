@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: proofgate-api
+    runtime: python
+    plan: free
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r backend/requirements.txt
+    startCommand: python -m uvicorn proofgate.main:app --app-dir backend --host 0.0.0.0 --port "$PORT" --workers 1 --limit-concurrency 128
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: PROOFGATE_ALLOWED_ORIGIN
+        sync: false
+      - key: PROOFGATE_DATA_DIR
+        value: /tmp/proofgate-data
+      - key: PROOFGATE_MAX_SESSIONS
+        value: "100"
+      - key: PROOFGATE_SESSION_TTL_SECONDS
+        value: "900"
+      - key: PROOFGATE_MAX_RUNS_PER_SESSION
+        value: "10"
