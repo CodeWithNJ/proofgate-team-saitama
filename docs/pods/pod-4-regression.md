@@ -1,0 +1,7 @@
+# Agent dispatch prompt — Pod 4
+
+Own `backend/proofgate/regression/`, `benchmarks/`, `tests/pod4/`, branch `pod/4-regression`. Read AGENTS.md, BENCHMARK_SPEC.md, contracts and run/gate semantics. Implement P0 exact-case raw vs protected regression orchestration and CLI calling real supported API/runner. Then P1 prompt/tool-schema unified diff preserving originals, prompt_patched mode with clear replay vs live provenance, 50 unique cross-domain cases and measured benchmark artifacts, CI YAML export that invokes real CLI/API and fails BLOCKED/INCONCLUSIVE. Coordinate case registry and result interfaces with Pod 2/3; additive routes need architecture review. Never write fake result files, pad unexecuted cases or compare unmatched seeds. Null denominator is null. Distinguish actual leakage vs prevented duplicates; latency from real samples.
+
+Acceptance: identical seeded fixtures, independent run DBs, actual results only; gate rejects critical/unknown/reject-all; metric unit tests include zero denominator, inconclusive, duplicates, missing data; CLI returns nonzero correctly; reproducible raw and aggregate JSON. `python -m pytest tests/pod4 -q`. Handoff CLI commands, artifact paths, router wiring and measured outputs if available. No root CI/main/contract edits.
+
+Shared Phase 0 Python adapter signatures: `backend/proofgate/ports.py`. Canonical first replay fixture: `contracts/p0-case.json`. Neither may be edited by a pod without review. Fixture expected outcomes are test oracles, not results.

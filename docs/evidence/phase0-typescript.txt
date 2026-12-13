@@ -1,0 +1,1 @@
+Standalone generated TypeScript contracts: tsc --strict --noEmit PASS

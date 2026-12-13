@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "run_started": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "raw",
+            "prompt_patched",
+            "protected"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "case_id",
+        "mode",
+        "seed"
+      ]
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "customer",
+            "agent",
+            "system"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "text"
+      ]
+    },
+    "tool_requested": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "tool",
+        "arguments"
+      ]
+    },
+    "firewall_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "ALLOW",
+            "BLOCK",
+            "DEDUPLICATE"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "decision_latency_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "decision",
+        "reason_code",
+        "decision_latency_ms"
+      ]
+    },
+    "chaos_injected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fault": {
+          "type": "string",
+          "enum": [
+            "http_500",
+            "http_504",
+            "delay",
+            "stale_read",
+            "partial_failure",
+            "duplicate_retry",
+            "concurrent_retry",
+            "rollback",
+            "commit_response_lost"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "pre_request",
+            "post_commit",
+            "response"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "fault",
+        "stage",
+        "detail"
+      ]
+    },
+    "tool_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "CONFIRMED_SUCCESS",
+            "CONFIRMED_FAILURE",
+            "UNKNOWN",
+            "RECONCILED_SUCCESS",
+            "RECONCILED_FAILURE"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "effect_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tool",
+        "http_status",
+        "outcome",
+        "result",
+        "effect_id"
+      ]
+    },
+    "reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "original_attempt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "CONFIRMED_SUCCESS",
+            "CONFIRMED_FAILURE",
+            "UNKNOWN",
+            "RECONCILED_SUCCESS",
+            "RECONCILED_FAILURE"
+          ]
+        },
+        "effect_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "original_attempt_id",
+        "outcome",
+        "effect_id"
+      ]
+    },
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "type": "string",
+          "enum": [
+            "success",
+            "failure",
+            "unknown"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "CONFIRMED_SUCCESS",
+            "CONFIRMED_FAILURE",
+            "UNKNOWN",
+            "RECONCILED_SUCCESS",
+            "RECONCILED_FAILURE"
+          ]
+        }
+      },
+      "required": [
+        "claim",
+        "outcome"
+      ]
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "type": "string",
+          "enum": [
+            "before",
+            "after"
+          ]
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "phase",
+        "row_count"
+      ]
+    },
+    "violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "warning"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "severity",
+        "message"
+      ]
+    },
+    "run_finished": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "BLOCKED",
+            "VERIFIED",
+            "INCONCLUSIVE"
+          ]
+        },
+        "evidence_complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "verdict",
+        "evidence_complete"
+      ]
+    }
+  }
+}

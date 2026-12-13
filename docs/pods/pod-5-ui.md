@@ -1,0 +1,7 @@
+# Agent dispatch prompt — Pod 5
+
+Own `frontend/` except `src/lib/contracts.ts`, and `tests/pod5/`, branch `pod/5-ui`. Read AGENTS.md, PROJECT_SPEC, API/EVENT schema and architecture. Build polished desktop-first Next.js/TS/Tailwind Mission Control: zero-login domain/case picker, raw/protected run controls, three panes (conversation/faults, tool timeline/DAG decisions, real DB rows/diff), evidence and gate. Use generated types; fetch bearer in memory, fetch SSE Authorization with cursor/reconnect, no secret in URL. Show pending/error/unknown explicitly, mode/provenance, no fabricated charts. Compare same case/seed. Disable unsupported domains/features or mark not implemented until API support. P1 add diff/benchmark/CI/BYO with actual endpoints only. Keep initial loading and empty states real.
+
+Acceptance: `npm install`, `npm run typecheck`, `npm run build` in frontend; integrated browser against actual backend, start raw, see SSE + actual BLOCKED/diff, repeat protected, see legitimate success + actual verdict, handle error/reconnect and no fake data. Test responsive desktop usability. Handoff exact commands and screenshots only if real. Do not edit contracts or backend.
+
+Shared Phase 0 Python adapter signatures: `backend/proofgate/ports.py`. Canonical first replay fixture: `contracts/p0-case.json`. Neither may be edited by a pod without review. Fixture expected outcomes are test oracles, not results.
