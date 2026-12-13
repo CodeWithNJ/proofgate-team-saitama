@@ -1,1 +1,1 @@
-"""ProofGate component package."""
+from .fintech import FintechFirewall
